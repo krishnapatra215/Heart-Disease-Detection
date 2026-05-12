@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartCare ML Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #050505; color: white; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; }
+        .input-field { background: #111; border: 1px solid #333; border-radius: 8px; padding: 12px; width: 100%; color: white; outline: none; transition: all 0.3s; }
+        .input-field:focus { border-color: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
+        .btn-analyze { background: #ef4444; transition: transform 0.2s, background 0.3s; cursor: pointer; }
+        .btn-analyze:hover { background: #dc2626; transform: translateY(-2px); }
+        .btn-analyze:disabled { background: #444; cursor: not-allowed; transform: none; }
+        .fade-in { animation: fadeIn 0.5s ease-in forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body class="p-6 md:p-10">
+    <div class="max-w-6xl mx-auto">
+        <header class="flex justify-between items-center mb-10">
+            <h1 class="text-3xl font-black tracking-tighter text-white">HEART<span class="text-red-600">CARE</span> SYSTEM</h1>
+            <nav class="space-x-4 text-xs uppercase font-bold text-gray-500">
+                <a href="/" class="hover:text-white">Home</a>
+                <a href="/health" class="text-red-500 underline">Diagnostics</a>
+            </nav>
+        </header>
+        
+        <form id="pForm" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 glass p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Patient Age</label>
+                    <input type="number" id="age" name="age" class="input-field" value="25" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Sex (1: Male, 0: Female)</label>
+                    <input type="number" id="sex" name="sex" class="input-field" value="1" min="0" max="1" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Chest Pain Type (0-3)</label>
+                    <input type="number" id="cp" name="cp" class="input-field" value="0" min="0" max="3" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Resting Blood Pressure</label>
+                    <input type="number" id="trestbps" name="trestbps" class="input-field" value="118" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Serum Cholesterol (mg/dl)</label>
+                    <input type="number" id="chol" name="chol" class="input-field" value="170" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Fasting Blood Sugar > 120 (1/0)</label>
+                    <input type="number" id="fbs" name="fbs" class="input-field" value="0" min="0" max="1" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Resting ECG Results (0-2)</label>
+                    <input type="number" id="restecg" name="restecg" class="input-field" value="1" min="0" max="2" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Max Heart Rate Achieved</label>
+                    <input type="number" id="thalach" name="thalach" class="input-field" value="175" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Exercise Induced Angina (1/0)</label>
+                    <input type="number" id="exang" name="exang" class="input-field" value="0" min="0" max="1" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">ST Depression (Oldpeak)</label>
+                    <input type="number" step="0.1" id="oldpeak" name="oldpeak" class="input-field" value="0.2" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Peak Exercise Slope (0-2)</label>
+                    <input type="number" id="slope" name="slope" class="input-field" value="2" min="0" max="2" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Major Vessels (CA: 0-4)</label>
+                    <input type="number" id="ca" name="ca" class="input-field" value="0" min="0" max="4" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold">Thal (0-3)</label>
+                    <input type="number" id="thal" name="thal" class="input-field" value="1" min="0" max="3" required>
+                </div>
+                
+                <button type="submit" id="submitBtn" class="col-span-1 md:col-span-2 btn-analyze py-4 rounded-xl font-bold uppercase tracking-widest text-sm">
+                    <i class="fas fa-microscope mr-2"></i> Run ML Analysis
+                </button>
+            </div>
+
+            <div id="res" class="glass p-8 flex flex-col items-center justify-center text-center border-t-4 border-gray-800 transition-all duration-500">
+                <div id="loadingUI" class="hidden">
+                    <i class="fas fa-spinner fa-spin text-4xl text-red-600 mb-4"></i>
+                    <p class="text-xs text-gray-400 uppercase tracking-widest">Processing Bio-Metrics...</p>
+                </div>
+                <div id="staticUI">
+                    <i class="fas fa-heartbeat text-5xl text-gray-800 mb-4"></i>
+                    <p class="text-gray-500 uppercase text-[10px] font-bold tracking-widest">System Status: Idle</p>
+                </div>
+                <div id="resultOutput" class="hidden w-full fade-in"></div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('pForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const staticUI = document.getElementById('staticUI');
+            const loadingUI = document.getElementById('loadingUI');
+            const resultOutput = document.getElementById('resultOutput');
+            const resContainer = document.getElementById('res');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // UI Transition
+            staticUI.classList.add('hidden');
+            resultOutput.classList.add('hidden');
+            loadingUI.classList.remove('hidden');
+            submitBtn.disabled = true;
+
+            // EXPLICIT DATA MAPPING: Extracting values
+            const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+            const cleanData = {
+                age: getVal('age'),
+                sex: getVal('sex'),
+                cp: getVal('cp'),
+                trestbps: getVal('trestbps'),
+                chol: getVal('chol'),
+                fbs: getVal('fbs'),
+                restecg: getVal('restecg'),
+                thalach: getVal('thalach'),
+                exang: getVal('exang'),
+                oldpeak: getVal('oldpeak'),
+                slope: getVal('slope'),
+                ca: getVal('ca'),
+                thal: getVal('thal')
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cleanData)
+                });
+
+                const result = await response.json();
+                console.log("Server Response:", result); // Diagnostic Log
+                
+                if (!response.ok) throw new Error(result.message || "Server Error");
+
+                loadingUI.classList.add('hidden');
+                resultOutput.classList.remove('hidden');
+                resContainer.style.borderColor = result.themeColor;
+
+                resultOutput.innerHTML = `
+                    <h2 class="text-xs text-gray-500 uppercase font-black mb-2 tracking-widest">Analysis Result</h2>
+                    <div class="text-4xl font-black mb-4" style="color:${result.themeColor}">${result.resultText}</div>
+                    <div class="text-[10px] text-gray-500 uppercase mb-1">Probability Index</div>
+                    <div class="w-full bg-gray-900 rounded-full h-1.5 mb-2">
+                        <div class="h-1.5 rounded-full transition-all duration-1000" style="width: ${result.probability}; background-color: ${result.themeColor}"></div>
+                    </div>
+                    <p class="text-lg font-mono">${result.probability}</p>
+                    <button onclick="window.location.reload()" class="mt-6 text-[10px] text-gray-600 hover:text-white uppercase tracking-widest border-b border-gray-800 pb-1">Reset Terminal</button>
+                `;
+
+            } catch (err) {
+                loadingUI.classList.add('hidden');
+                staticUI.classList.remove('hidden');
+                alert(`Diagnostic Failed: ${err.message}`);
+                console.error("Fetch Error:", err);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

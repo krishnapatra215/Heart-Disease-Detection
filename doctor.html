@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Doctor Pro</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body {
+    background: radial-gradient(circle at top, #120000, #000);
+    color: white;
+    font-family: system-ui;
+}
+
+.app {
+    max-width: 900px;
+    margin: auto;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+}
+
+.glass {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(18px);
+    border-radius: 16px;
+}
+
+.chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.msg {
+    padding: 12px;
+    border-radius: 14px;
+    max-width: 80%;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg,#ff4d6d,#c9184a);
+}
+
+.bot {
+    align-self: flex-start;
+    background: rgba(255,255,255,0.08);
+}
+
+.input-bar {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    align-items: center;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: white;
+    outline: none;
+}
+
+button {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #00b4d8;
+    font-weight: bold;
+}
+
+.icon {
+    background: rgba(255,255,255,0.08);
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.preview img {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+a.med {
+    color: #22c55e;
+    font-weight: bold;
+    text-decoration: underline;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- HEADER -->
+<div class="glass p-4 mb-3 flex items-center justify-between">
+
+    <button onclick="goBack()" class="px-3 py-2 bg-white/10 rounded-lg hover:bg-white/20">
+        ← Back
+    </button>
+
+    <div class="text-center flex-1">
+        <h1 class="text-xl font-bold text-red-400">👨‍⚕️ AI Doctor Pro</h1>
+        <p class="text-xs text-gray-300">Voice + Image + Symptom Analyzer</p>
+    </div>
+
+    <div class="w-[70px]"></div>
+
+</div>
+
+<!-- CHAT -->
+<div id="chat" class="glass chat">
+    <div class="msg bot">
+        Hello 👋 Describe symptoms, speak, or upload image.
+    </div>
+</div>
+
+<!-- IMAGE PREVIEW -->
+<div id="preview" class="flex gap-2 mt-2"></div>
+
+<!-- INPUT -->
+<div class="glass input-bar">
+
+    <!-- IMAGE -->
+    <label class="icon">
+        📷
+        <input type="file" hidden accept="image/*" onchange="handleImage(event)">
+    </label>
+
+    <!-- VOICE -->
+    <div class="icon" onclick="startVoice()">🎤</div>
+
+    <!-- TEXT -->
+    <input id="msg" placeholder="Enter symptoms..."
+    onkeypress="if(event.key==='Enter') sendMsg()">
+
+    <button onclick="sendMsg()">Send</button>
+
+</div>
+
+</div>
+
+<script>
+
+
+let imageData = null;
+
+/* BACK */
+function goBack(){
+    window.history.back();
+}
+
+/* IMAGE */
+function handleImage(e){
+    const file = e.target.files[0];
+    if(!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(ev){
+        imageData = ev.target.result;
+
+        document.getElementById("preview").innerHTML =
+            `<img src="${imageData}">`;
+    };
+    reader.readAsDataURL(file);
+}
+
+/* VOICE */
+function startVoice(){
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if(!SpeechRecognition){
+        alert("Voice not supported");
+        return;
+    }
+
+    const rec = new SpeechRecognition();
+    rec.lang = "en-US";
+
+    rec.onresult = (e)=>{
+        document.getElementById("msg").value =
+            e.results[0][0].transcript;
+    };
+
+    rec.start();
+}
+
+/* LINK MEDICINES */
+function linkify(text){
+
+    const meds = ["paracetamol","ibuprofen","aspirin","cetirizine","amoxicillin"];
+
+    meds.forEach(m=>{
+        const r = new RegExp(`\\b${m}\\b`, "gi");
+        text = text.replace(r,
+            `<a class="med" href="medicine.html?med=${m}">${m}</a>`
+        );
+    });
+
+    return text;
+}
+
+/* SEND */
+async function sendMsg(){
+
+    const input = document.getElementById("msg");
+    const text = input.value.trim();
+
+    if(!text && !imageData) return;
+
+    addMsg(text || "[image]", "user");
+    input.value = "";
+
+    const id = "t" + Date.now();
+    addMsg("Analyzing symptoms...", "bot", id);
+
+    try {
+
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${GROQ_API_KEY}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                model: "llama-3.1-8b-instant",
+                messages: [
+                    {
+                        role: "system",
+                        content: `
+You are AI Doctor.
+
+Rules:
+- Analyze symptoms only
+- Suggest possible conditions
+- Give basic care advice
+- Suggest medicine names (no heavy prescription)
+- Always warn to consult real doctor
+`
+                    },
+                    {
+                        role: "user",
+                        content: text + (imageData ? " [image attached]" : "")
+                    }
+                ]
+            })
+        });
+
+        const data = await res.json();
+        document.getElementById(id).remove();
+
+        let reply = data.choices[0].message.content;
+
+        reply = linkify(reply);
+
+        addMsg(reply, "bot");
+
+        imageData = null;
+        document.getElementById("preview").innerHTML = "";
+
+    } catch(e){
+        document.getElementById(id).innerText = "Error connecting AI";
+    }
+}
+
+/* ADD MSG */
+function addMsg(text, type, id=null){
+
+    const chat = document.getElementById("chat");
+
+    const div = document.createElement("div");
+    if(id) div.id = id;
+
+    div.className = "msg " + type;
+    div.innerHTML = text;
+
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>

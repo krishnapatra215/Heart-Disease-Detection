@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartCare AI - Prediction System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --heart-base: #ff1a1a;
+            --heart-glow: rgba(255, 30, 30, 0.7);
+        }
+
+        body {
+            background: #110000; 
+            background: radial-gradient(circle at center, #2e0000 0%, #110000 100%);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* --- Animations --- */
+        @keyframes heartPump {
+            0% { transform: scale(1); filter: drop-shadow(0 0 40px var(--heart-glow)); }
+            5% { transform: scale(1.08); filter: drop-shadow(0 0 65px rgba(255, 30, 30, 0.9)); } 
+            15% { transform: scale(1.02); filter: drop-shadow(0 0 45px var(--heart-glow)); } 
+            25% { transform: scale(1.15); filter: drop-shadow(0 0 80px rgba(255, 30, 30, 1.0)); } 
+            40% { transform: scale(0.98); filter: drop-shadow(0 0 30px rgba(255, 30, 30, 0.5)); } 
+            100% { transform: scale(1); filter: drop-shadow(0 0 40px var(--heart-glow)); } 
+        }
+
+        @keyframes ecgScroll {
+            to { stroke-dashoffset: -400; }
+        }
+
+        .pumping-heart-container {
+            position: relative;
+            transform-origin: center center;
+            animation: heartPump 0.8s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .animated-ecg-path {
+            stroke-dasharray: 400;
+            stroke-dashoffset: 400;
+            animation: ecgScroll 6s linear infinite;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, #ff3333, #c30000);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-red:hover {
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .nav-link {
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        .nav-link:hover { color: #ff3333; }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #ff3333;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+    </style>
+</head>
+<body class="min-h-screen p-6 md:p-12 relative">
+
+    <nav class="flex justify-between items-center max-w-7xl mx-auto mb-16 relative z-50">
+        <div class="flex items-center gap-3 text-2xl font-bold">
+            <i class="fas fa-heartbeat text-red-500 animate-pulse"></i>
+            <span>HeartCare AI</span>
+        </div>
+        
+        <div class="hidden md:flex gap-10 text-xs font-bold uppercase tracking-widest">
+            <a href="/" class="nav-link text-red-500">Home</a>
+            <a href="/about" class="nav-link">Tech</a>
+            <a href="/symptoms" class="nav-link">Symptoms</a>
+            <a href="/prevention" class="nav-link">Prevention</a>
+            <a href="/contact" class="nav-link">Contact</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto grid md:grid-cols-2 gap-10 items-center relative">
+        <div class="space-y-9 relative z-10">
+            <h1 class="text-6xl font-extrabold leading-[1.1] tracking-tight">
+                Take Care of Your <br>
+                <span class="text-red-500">Heart</span>, Live Better
+            </h1>
+            <p class="text-gray-300 text-lg max-w-xl leading-relaxed">
+                Empower your health with AI. Our Heart Disease Prediction System uses machine learning 
+                to provide instant clinical insights, virtual guidance, and personalized care plans.
+            </p>
+
+            <div class="flex flex-wrap gap-4 pt-2">
+                <a href="/health" class="btn-red px-8 py-4 rounded-xl font-bold">
+                    <i class="fas fa-heart mr-2"></i> Check Heart Health
+                </a>
+                <a href="/medicine" class="btn-glass px-8 py-4 rounded-xl font-bold">
+                    <i class="fas fa-pills mr-2"></i> Check Medicine
+                </a>
+                <a href="/doctor" class="btn-glass px-8 py-4 rounded-xl font-bold">
+                    <i class="fas fa-user-md mr-2"></i> Virtual Doctor
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-10">
+                <div class="flex items-start gap-4">
+                    <div class="bg-red-950/50 p-4 rounded-2xl border border-red-900/30">
+                        <i class="fas fa-shield-alt text-red-500 text-lg"></i>
+                    </div>
+                    <div><h4 class="font-bold text-base">Secure</h4><p class="text-sm text-gray-400">Encrypted data</p></div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="bg-red-950/50 p-4 rounded-2xl border border-red-900/30">
+                        <i class="fas fa-bolt text-red-500 text-lg"></i>
+                    </div>
+                    <div><h4 class="font-bold text-base">Instant</h4><p class="text-sm text-gray-400">ML Predictions</p></div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="bg-red-950/50 p-4 rounded-2xl border border-red-900/30">
+                        <i class="fas fa-microscope text-red-500 text-lg"></i>
+                    </div>
+                    <div><h4 class="font-bold text-base">Expert</h4><p class="text-sm text-gray-400">AI Consultation</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative flex justify-center items-center">
+            <svg class="absolute w-[120%] opacity-20 pointer-events-none" viewBox="0 0 200 60">
+                <path class="animated-ecg-path" d="M0 30 L60 30 L65 5 L70 55 L75 30 L90 30 L95 10 L100 50 L105 30 L160 30 L165 0 L170 60 L175 30 L200 30" 
+                      stroke="#ff3333" stroke-width="0.8" fill="none" />
+            </svg>
+
+            <div class="pumping-heart-container">
+                <img src="/pngtree-realistic-human-heart-png-image_20524883-removebg-preview.png" 
+                     class="w-[70%] max-w-lg object-contain mx-auto"
+                     style="mix-blend-mode: screen;"
+                     alt="Heart AI">                  
+            </div>
+        </div>
+    </main>
+
+    <div class="max-w-7xl mx-auto mt-24 glass-card p-10 grid grid-cols-2 md:grid-cols-4 gap-12 text-center items-center shadow-2xl relative z-10">
+        <div class="space-y-1">
+            <div class="text-4xl font-extrabold flex justify-center items-center gap-2">
+                <i class="fas fa-users text-red-500/80 text-2xl"></i>1M+
+            </div>
+            <div class="text-gray-400 text-xs font-bold uppercase tracking-widest">Users Helped</div>
+        </div>
+        <div class="space-y-1">
+            <div class="text-4xl font-extrabold flex justify-center items-center gap-2">
+                <i class="fas fa-brain text-red-500/80 text-2xl"></i>99%
+            </div>
+            <div class="text-gray-400 text-xs font-bold uppercase tracking-widest">Model Precision</div>
+        </div>
+        <div class="space-y-1">
+            <div class="text-4xl font-extrabold flex justify-center items-center gap-2">
+                <i class="fas fa-hospital text-red-500/80 text-2xl"></i>500+
+            </div>
+            <div class="text-gray-400 text-xs font-bold uppercase tracking-widest">Global Partners</div>
+        </div>
+        <div class="space-y-1">
+            <div class="text-4xl font-extrabold flex justify-center items-center gap-2">
+                <i class="fas fa-lock text-red-500/80 text-2xl"></i>100%
+            </div>
+            <div class="text-gray-400 text-xs font-bold uppercase tracking-widest">Privacy Verified</div>
+        </div>
+    </div>
+
+    <script>
+        // Verification script
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("HeartCare AI: System Operational");
+        });
+    </script>
+</body>
+</html>

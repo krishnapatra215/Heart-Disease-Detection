@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MedIQ Pro - Medicine Intelligence</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+
+body{
+    background: radial-gradient(circle at top, #1a0000, #000);
+    color: white;
+    font-family: system-ui;
+}
+
+.card{
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px);
+    border-radius: 16px;
+}
+
+.btn{
+    background: linear-gradient(135deg, #ff3b3b, #b30000);
+    transition: 0.2s;
+}
+
+.btn:hover{
+    transform: scale(1.02);
+}
+
+.chip{
+    background: rgba(255,255,255,0.08);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.tab{
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.tab:hover{
+    background: rgba(255,255,255,0.15);
+}
+
+</style>
+</head>
+
+<body class="p-6">
+
+<!-- NAVBAR -->
+<div class="max-w-6xl mx-auto flex justify-between items-center mb-6">
+
+    <button onclick="goBack()" class="text-sm text-gray-300 hover:text-white">
+        ← Back
+    </button>
+
+    <h1 class="text-xl font-bold text-red-400">
+        💊 MedIQ Pro
+    </h1>
+
+    <div class="w-[60px]"></div>
+
+</div>
+
+<!-- TITLE -->
+<div class="max-w-6xl mx-auto mb-5">
+
+    <h1 class="text-3xl font-bold">
+        Medicine Intelligence
+        <span class="text-red-400">System</span>
+    </h1>
+
+    <p class="text-gray-400 text-sm">
+        AI-powered medicine information and safety analysis
+    </p>
+
+</div>
+
+<!-- SEARCH -->
+<div class="max-w-6xl mx-auto card p-4 flex gap-3">
+
+    <input
+        id="med"
+        class="flex-1 p-3 rounded-lg text-black"
+        placeholder="Enter medicine name..."
+    >
+
+    <button onclick="searchMed()" class="btn px-6 rounded-lg font-bold">
+        Search
+    </button>
+
+</div>
+
+<!-- QUICK SEARCH -->
+<div class="max-w-6xl mx-auto mt-3 flex flex-wrap gap-2">
+
+    <div class="chip" onclick="quick('paracetamol')">
+        Paracetamol
+    </div>
+
+    <div class="chip" onclick="quick('ibuprofen')">
+        Ibuprofen
+    </div>
+
+    <div class="chip" onclick="quick('aspirin')">
+        Aspirin
+    </div>
+
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-5 mt-6">
+
+    <!-- RESULT -->
+    <div class="md:col-span-2 card p-5 hidden" id="resultBox">
+
+        <h2 class="text-red-400 font-bold mb-3">
+            AI Medicine Report
+        </h2>
+
+        <!-- TABS -->
+        <div class="flex gap-2 mb-4">
+
+            <div class="tab" onclick="showTab('overview')">
+                Overview
+            </div>
+
+            <div class="tab" onclick="showTab('usage')">
+                Usage
+            </div>
+
+            <div class="tab" onclick="showTab('safety')">
+                Safety
+            </div>
+
+        </div>
+
+        <div
+            id="content"
+            class="text-sm leading-relaxed text-gray-300"
+        >
+            Loading...
+        </div>
+
+        <button
+            onclick="downloadPDF()"
+            class="mt-4 text-sm text-green-400"
+        >
+            📄 Download Report
+        </button>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="space-y-4">
+
+        <div class="card p-4">
+
+            <h3 class="text-sm font-bold mb-2">
+                Recent Searches
+            </h3>
+
+            <div id="history" class="flex flex-wrap gap-2"></div>
+
+        </div>
+
+        <div class="card p-4 text-xs text-gray-400">
+            ⚠ Educational purpose only. Consult doctor before using medicines.
+        </div>
+
+    </div>
+
+</div>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+
+/* =========================
+   API KEY
+========================= */
+
+const GROQ_API_KEY = "YOUR_API_KEY_HERE";
+
+/* =========================
+   VARIABLES
+========================= */
+
+let history = JSON.parse(localStorage.getItem("h")) || [];
+
+let current = {};
+
+let lastReport = "";
+
+/* =========================
+   BACK BUTTON
+========================= */
+
+function goBack(){
+    window.history.back();
+}
+
+/* =========================
+   SEARCH HISTORY
+========================= */
+
+function renderHistory(){
+
+    document.getElementById("history").innerHTML =
+        history
+        .slice(-6)
+        .reverse()
+        .map(
+            m => `
+                <span
+                    class="chip"
+                    onclick="quick('${m}')"
+                >
+                    ${m}
+                </span>
+            `
+        )
+        .join("");
+}
+
+renderHistory();
+
+function quick(m){
+
+    document.getElementById("med").value = m;
+
+    searchMed();
+}
+
+/* =========================
+   MAIN SEARCH
+========================= */
+
+async function searchMed(){
+
+    const med =
+        document.getElementById("med")
+        .value
+        .trim()
+        .toLowerCase();
+
+    if(!med) return;
+
+    history.push(med);
+
+    localStorage.setItem(
+        "h",
+        JSON.stringify(history)
+    );
+
+    renderHistory();
+
+    document
+        .getElementById("resultBox")
+        .classList
+        .remove("hidden");
+
+    document.getElementById("content").innerText =
+        "Analyzing medicine...";
+
+    try{
+
+        /* FDA API */
+
+        const res = await fetch(
+            `https://api.fda.gov/drug/label.json?search=${med}&limit=1`
+        );
+
+        const data = await res.json();
+
+        const info = data.results?.[0];
+
+        const raw = `
+Medicine: ${med}
+
+Purpose:
+${info?.purpose?.[0] || "Not available"}
+
+Usage:
+${info?.indications_and_usage?.[0] || "Not available"}
+
+Warnings:
+${info?.warnings?.[0] || "Not available"}
+`;
+
+        /* GROQ AI */
+
+        const aiRes = await fetch(
+            "https://api.groq.com/openai/v1/chat/completions",
+            {
+                method: "POST",
+
+                headers: {
+                    "Authorization": `Bearer ${GROQ_API_KEY}`,
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    model: "llama-3.1-8b-instant",
+
+                    messages: [
+
+                        {
+                            role: "system",
+
+                            content: `
+You are a medical AI assistant.
+
+Explain the medicine in simple language.
+
+Format:
+1. What it is
+2. How it works
+3. Uses
+4. Side effects
+5. Safety warnings
+
+End with:
+"Not medical advice."
+`
+                        },
+
+                        {
+                            role: "user",
+                            content: raw
+                        }
+
+                    ]
+
+                })
+            }
+        );
+
+        const aiData = await aiRes.json();
+
+        const text =
+            aiData?.choices?.[0]?.message?.content ||
+            "No AI response available.";
+
+        current = {
+
+            overview: text,
+
+            usage:
+                info?.indications_and_usage?.[0] ||
+                "Usage details unavailable.",
+
+            safety:
+                info?.warnings?.[0] ||
+                "Consult doctor before use."
+
+        };
+
+        lastReport = text;
+
+        showTab("overview");
+
+    }
+
+    catch(error){
+
+        console.log(error);
+
+        document.getElementById("content").innerText =
+            "No data available. Try another medicine.";
+    }
+
+}
+
+/* =========================
+   TAB SWITCHING
+========================= */
+
+function showTab(type){
+
+    let output = "";
+
+    if(type === "overview"){
+        output = current.overview;
+    }
+
+    if(type === "usage"){
+        output = current.usage;
+    }
+
+    if(type === "safety"){
+        output = current.safety;
+    }
+
+    document.getElementById("content").innerText =
+        output;
+}
+
+/* =========================
+   PDF DOWNLOAD
+========================= */
+
+function downloadPDF(){
+
+    const { jsPDF } = window.jspdf;
+
+    const doc = new jsPDF();
+
+    doc.setFontSize(16);
+
+    doc.text(
+        "MedIQ Medicine Report",
+        10,
+        15
+    );
+
+    doc.setFontSize(11);
+
+    const splitText = doc.splitTextToSize(
+        lastReport || "No report available",
+        180
+    );
+
+    doc.text(
+        splitText,
+        10,
+        30
+    );
+
+    doc.save("mediq-report.pdf");
+}
+
+</script>
+
+</body>
+</html>

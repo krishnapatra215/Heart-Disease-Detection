@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-red: #ff2e2e;
+            --bg-dark: #080303;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 46, 46, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+            background: radial-gradient(circle at 50% 50%, #2a0505 0%, #080303 100%);
+            min-height: 100vh;
+        }
+
+        .ecg-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; opacity: 0.1;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='300' viewBox='0 0 1000 300'%3E%3Cpath d='M0 150 L300 150 L315 100 L330 200 L345 50 L360 250 L375 150 L1000 150' stroke='%23ff2e2e' stroke-width='3' fill='none'/%3E%3C/svg%3E");
+            background-size: 200% 100%;
+            animation: ecg-scroll 12s linear infinite;
+        }
+
+        @keyframes ecg-scroll {
+            from { background-position: 0% 0%; }
+            to { background-position: -200% 0%; }
+        }
+
+        .glass-card {
+            background: rgba(15, 5, 5, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-link:hover::after { width: 100%; }
+        .nav-link::after {
+            content: ''; position: absolute; width: 0; height: 2px;
+            bottom: -4px; left: 0; background-color: var(--primary-red);
+            transition: width 0.3s ease;
+        }
+
+        .fa-heart-pulse { animation: heartbeat 1.5s ease-in-out infinite; }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.2); }
+            45% { transform: scale(1.15); }
+        }
+
+        .contact-detail {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .contact-detail:hover {
+            border-left: 4px solid var(--primary-red);
+            padding-left: 1.5rem;
+            background: rgba(255, 46, 46, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="ecg-overlay"></div>
+
+    <nav class="fixed top-0 w-full z-50 backdrop-blur-lg border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+            <div class="text-2xl font-black tracking-tighter flex items-center gap-3">
+                <i class="fas fa-heart-pulse text-red-600"></i> Heart Deseas Prediction System
+            </div>
+            <div class="hidden md:flex gap-10 text-xs font-bold uppercase tracking-widest">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="about.html" class="nav-link">Tech</a>
+                <a href="symptoms.html" class="nav-link">Symptoms</a>
+                <a href="prevention.html" class="nav-link">Prevention</a>
+                <a href="contact.html" class="text-red-500 nav-link">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="pt-40 max-w-4xl mx-auto px-6 mb-20">
+        <div class="glass-card p-12 md:p-16 rounded-[40px]">
+            <h2 class="text-5xl md:text-6xl font-black mb-12 leading-tight">
+                Secure Your <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-800">Heart's Future</span>
+            </h2>
+            
+            <div class="space-y-8">
+                <div class="contact-detail p-6 rounded-2xl bg-white/5">
+                    <p class="text-red-500 text-xs font-bold tracking-widest uppercase mb-1">Lead Architect</p>
+                    <h3 class="text-3xl font-bold">Developer Krishna Patra</h3>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="contact-detail p-6 rounded-2xl bg-white/5">
+                        <i class="fas fa-phone text-red-600 mb-4 text-xl"></i>
+                        <p class="text-gray-400 text-sm">Direct Line</p>
+                        <p class="text-xl font-bold">+91 70641 58087</p>
+                    </div>
+                    <div class="contact-detail p-6 rounded-2xl bg-white/5">
+                        <i class="fas fa-envelope text-red-600 mb-4 text-xl"></i>
+                        <p class="text-gray-400 text-sm">Official Email</p>
+                        <p class="text-xl font-bold">Krishnapatra215@gmail.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
